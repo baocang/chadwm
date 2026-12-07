@@ -4,8 +4,8 @@
 
 | Action | Binding | Description |
 |--------|---------|-------------|
-| **View All Tags** | Left-click the status area (CPU/MEM/wifi/clock) | Same as Super+0 / Cmd+0 |
-| **View All Tags (grid icon)** | Click the grid icon right after the tag squares | Same as Super+0 / Cmd+0 |
+| **Toggle All Tags** | Left-click the status area (CPU/MEM/wifi/clock) | All tags <-> previous view (Super+0-like) |
+| **Toggle All Tags (grid icon)** | Click the grid icon right after the tag squares | All tags <-> previous view |
 | **Swap/Place Window** | `Alt + Left Click + Drag` | Move window to new position in tiling layout |
 | **Resize Horizontal** | `Control + Left Click + Drag` | Adjust master area width (horizontal resize) |
 | **Resize Vertical** | `Control + Right Click + Drag` | Adjust client height (vertical resize) |

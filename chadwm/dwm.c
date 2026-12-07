@@ -354,6 +354,7 @@ static void updateicon(Client *c);
 static void updatewindowtype(Client *c);
 static void updatewmhints(Client *c);
 static void view(const Arg *arg);
+static void viewalltoggle(const Arg *arg);
 static Client *wintoclient(Window w);
 static Monitor *wintomon(Window w);
 static Client *wintosystrayicon(Window w);
@@ -640,9 +641,7 @@ void buttonpress(XEvent *e) {
         /* sentinel command "viewall" is handled in-process:
          * same effect as pressing Super+0 (view all tags) */
         if (launchers[i].command[0] && strcmp(launchers[i].command[0], "viewall") == 0) {
-            Arg a;
-            a.ui = TAGMASK;
-            view(&a);
+            viewalltoggle(NULL);
         } else {
             Arg a;
             a.v = launchers[i].command;
@@ -3706,6 +3705,22 @@ void updatewmhints(Client *c) {
       c->neverfocus = 0;
     XFree(wmh);
   }
+}
+
+/* toggle: all tags <-> previous view; used by the bar grid icon and the
+ * status-area click. Same effect as pressing Super+0, plus a second press
+ * returns to the view that was active before. */
+void viewalltoggle(const Arg *arg) {
+    static unsigned int lastview = 1; /* last non-all view (single monitor) */
+    Arg a;
+    if (selmon->tagset[selmon->seltags] == TAGMASK) {
+        a.ui = lastview ? lastview : 1;
+        view(&a);
+    } else {
+        lastview = selmon->tagset[selmon->seltags];
+        a.ui = TAGMASK;
+        view(&a);
+    }
 }
 
 void view(const Arg *arg) {
