@@ -4,6 +4,7 @@
 
 | Action | Binding | Description |
 |--------|---------|-------------|
+| **View All Tags** | Left-click the status area (CPU/MEM/wifi/clock) | Same as Super+0 / Cmd+0 |
 | **Swap/Place Window** | `Alt + Left Click + Drag` | Move window to new position in tiling layout |
 | **Resize Horizontal** | `Control + Left Click + Drag` | Adjust master area width (horizontal resize) |
 | **Resize Vertical** | `Control + Right Click + Drag` | Adjust client height (vertical resize) |

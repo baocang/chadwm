@@ -272,6 +272,7 @@ static const Button buttons[] = {
     // { ClkLtSymbol,          0,              Button1,        setlayout,      {0} }, // disabled
     // { ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} }, // disabled
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
+    { ClkStatusText,        0,              Button1,        view,           {.ui = TAGMASK} },
     { ClkStatusText,        0,              Button2,        spawn,          SHCMD("xterm") },
 
     /* Keep movemouse? */
