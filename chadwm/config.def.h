@@ -65,11 +65,11 @@ static const char *colors[][3]      = {
 /* tagging */
 static char *tags[] = {"■", "■", "■", "■", "■", "■", "■", "■", "■"};
 
-static const char* eww[] = { "eww", "-c", "/home/caijiang/.config/chadwm/eww", "open" , "eww", NULL };
+static const char *viewall[] = { "viewall", NULL }; /* sentinel: click = view all tags, see buttonpress() in dwm.c */
 
 static const Launcher launchers[] = {
     /* command     name to display */
-    { eww,         "" },
+    { viewall,         "" },
 };
 
 static const int tagschemes[] = {

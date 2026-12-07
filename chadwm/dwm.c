@@ -637,10 +637,18 @@ void buttonpress(XEvent *e) {
 			x += TEXTW(launchers[i].name);
 
 			if (ev->x < x) {
-				Arg a;
-				a.v = launchers[i].command;
-				spawn(&a);
-				return;
+        /* sentinel command "viewall" is handled in-process:
+         * same effect as pressing Super+0 (view all tags) */
+        if (launchers[i].command[0] && strcmp(launchers[i].command[0], "viewall") == 0) {
+            Arg a;
+            a.ui = TAGMASK;
+            view(&a);
+        } else {
+            Arg a;
+            a.v = launchers[i].command;
+            spawn(&a);
+        }
+        return;
 			}
 	}
 
