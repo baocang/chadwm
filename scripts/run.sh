@@ -15,6 +15,11 @@ xset r rate 200 50 &                                               # 按键重�
 # Fix Super key over xRDP by remapping CapsLock to Super
 # (xRDP doesn't forward Windows key properly)
 ~/.config/chadwm/scripts/remap-super.sh &
+# install rofi "Desktop Preferences" override (opens display settings)
+mkdir -p ~/.local/share/applications
+if [ -f ~/.config/chadwm/scripts/pcmanfm-desktop-pref.desktop ]; then
+  cp -f ~/.config/chadwm/scripts/pcmanfm-desktop-pref.desktop ~/.local/share/applications/
+fi
 
 picom &                                                            # 合成器
 dash ~/.config/chadwm/scripts/bar.sh &                            # 状态栏

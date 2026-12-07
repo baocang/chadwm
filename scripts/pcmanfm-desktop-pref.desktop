@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Preferences
+Comment=Screen resolution & HiDPI scaling (chadwm display-settings)
+Exec=/home/caijiang/.config/chadwm/scripts/display-settings.sh
+Icon=video-display
+Terminal=false
+Categories=Settings;
