@@ -17,7 +17,7 @@ static const unsigned int systrayiconsize = 20; /* systray icon size in px */
 static const int systraypinningfailfirst = 1;   /* 1: if pinning fails,display systray on the 1st monitor,False: display systray on last monitor*/
 static const int showsystray        = 1;        /* 0 means no systray */
 static const int showbar            = 1;        /* 0 means no bar */
-static const int showtab            = showtab_auto;
+static const int showtab            = showtab_never;  /* disabled tab mode */
 static const int toptab             = 1;        /* 0 means bottom tab */
 static const int floatbar           = 1;        /* 1 means the bar will float(don't have padding),0 means the bar have padding */
 static const int topbar             = 1;        /* 0 means bottom bar */
@@ -38,7 +38,7 @@ static const int new_window_attach_on_end = 0; /*  1 means the new window will a
 #define ICONSIZE 19   /* icon size */
 #define ICONSPACING 8 /* space between icon and title */
 
-static const char *fonts[]          = {"Iosevka:style:medium:size=12" ,"JetBrainsMono Nerd Font Mono:style:medium:size=19" };
+static const char *fonts[]          = {"Fira Code:style=Regular:size=12", "JetBrainsMono Nerd Font Mono:style=Medium:size=12"};
 
 // theme
 #include "themes/tundra.h"
@@ -46,16 +46,16 @@ static const char *fonts[]          = {"Iosevka:style:medium:size=12" ,"JetBrain
 static const char *colors[][3]      = {
     /*                     fg       bg      border */
     [SchemeNorm]       = { gray3,   black,  gray2 },
-    [SchemeSel]        = { gray4,   blue,   gray3  },
+    [SchemeSel]        = { white,   green,  gray3 },
     [SchemeTitle]      = { white,   black,  black }, // active window title
     [TabSel]           = { blue,    gray2,  black },
     [TabNorm]          = { gray3,   black,  black },
-    [SchemeTag]        = { gray3,   black,  black },
-    [SchemeTag1]       = { blue,    black,  black },
-    [SchemeTag2]       = { red,     black,  black },
-    [SchemeTag3]       = { orange,  black,  black },
-    [SchemeTag4]       = { green,   black,  black },
-    [SchemeTag5]       = { pink,    black,  black },
+    [SchemeTag]        = { gray5,   black,  black },
+    [SchemeTag1]       = { blue,    black,  blue },    // tag 1: blue border
+    [SchemeTag2]       = { green,   black,  green },   // tag 2: green border
+    [SchemeTag3]       = { orange,  black,  orange },  // tag 3: orange border
+    [SchemeTag4]       = { yellow,  black,  yellow },  // tag 4: yellow border
+    [SchemeTag5]       = { pink,    black,  pink },    // tag 5: pink border
     [SchemeLayout]     = { green,   black,  black },
     [SchemeBtnPrev]    = { green,   black,  black },
     [SchemeBtnNext]    = { yellow,  black,  black },
@@ -63,9 +63,9 @@ static const char *colors[][3]      = {
 };
 
 /* tagging */
-static char *tags[] = {"", "", "", "", ""};
+static char *tags[] = {"■", "■", "■", "■", "■", "■", "■", "■", "■"};
 
-static const char* eww[] = { "eww", "-c", "/home/siduck/.config/chadwm/eww", "open" , "eww", NULL };
+static const char* eww[] = { "eww", "-c", "/home/caijiang/.config/chadwm/eww", "open" , "eww", NULL };
 
 static const Launcher launchers[] = {
     /* command     name to display */
@@ -73,7 +73,8 @@ static const Launcher launchers[] = {
 };
 
 static const int tagschemes[] = {
-    SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5
+    SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5,
+    SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4
 };
 
 static const unsigned int ulinepad      = 5; /* horizontal padding between the underline and tag */
@@ -104,20 +105,20 @@ static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen win
 
 static const Layout layouts[] = {
     /* symbol     arrange function */
-    { "[]=",      tile },    /* first entry is default */
-    { "[M]",      monocle },
-    { "[@]",      spiral },
-    { "[\\]",     dwindle },
-    { "H[]",      deck },
-    { "TTT",      bstack },
-    { "===",      bstackhoriz },
-    { "HHH",      grid },
-    { "###",      nrowgrid },
-    { "---",      horizgrid },
-    { ":::",      gaplessgrid },
-    { "|M|",      centeredmaster },
-    { ">M>",      centeredfloatingmaster },
-    { "><>",      NULL },    /* no layout function means floating behavior */
+    { "",          tile },    /* first entry is default */
+    { "",          monocle },
+    { "",          spiral },
+    { "",          dwindle },
+    { "",          deck },
+    { "",          bstack },
+    { "",          bstackhoriz },
+    { "",          grid },
+    { "",          nrowgrid },
+    { "",          horizgrid },
+    { "",          gaplessgrid },
+    { "",          centeredmaster },
+    { "",          centeredfloatingmaster },
+    // { "><>",      NULL },    /* disabled: floating */ 
     { NULL,       NULL },
 };
 
@@ -144,22 +145,29 @@ static const Key keys[] = {
 	{0,				XF86XK_MonBrightnessUp,     spawn,	{.v = light_up}},
 	{0,				XF86XK_MonBrightnessDown,   spawn,	{.v = light_down}},
 
-    // screenshot fullscreen and cropped
+    // screenshot fullscreen and cropped to ~/downloads
     {MODKEY|ControlMask,                XK_u,       spawn,
-        SHCMD("maim | xclip -selection clipboard -t image/png")},
+        SHCMD("maim ~/downloads/screenshot-$(date +%Y%m%d-%H%M%S).png")},
     {MODKEY,                            XK_u,       spawn,
-        SHCMD("maim --select | xclip -selection clipboard -t image/png")},
+        SHCMD("maim --select ~/downloads/screenshot-$(date +%Y%m%d-%H%M%S).png")},
 
     { MODKEY,                           XK_c,       spawn,          SHCMD("rofi -show drun") },
-    { MODKEY,                           XK_Return,  spawn,          SHCMD("st")},
+    { MODKEY,                           XK_Return,  spawn,          SHCMD("xterm")},
+    { MODKEY,                           XK_b,       spawn,          SHCMD("google-chrome")},
+    // { MODKEY,                        XK_v,       spawn,          SHCMD("vlc")},  // disabled
+    { MODKEY,                           XK_g,       spawn,          SHCMD("xterm -e /usr/bin/btm")},
+    { MODKEY,                           XK_e,       spawn,          SHCMD("cursor")},
+    { MODKEY,                           XK_d,       spawn,          SHCMD("onlyoffice-desktopeditors")},
+    // 显示设置（分辨率 & 缩放）
+    { MODKEY|ShiftMask,                 XK_d,       spawn,          SHCMD("sh ~/.config/chadwm/scripts/display-settings.sh") },
 
     // toggle stuff
-    { MODKEY,                           XK_b,       togglebar,      {0} },
+    { MODKEY|ShiftMask,                 XK_b,       togglebar,      {0} },
     { MODKEY|ControlMask,               XK_t,       togglegaps,     {0} },
-    { MODKEY|ShiftMask,                 XK_space,   togglefloating, {0} },
+    // { MODKEY|ShiftMask,                 XK_space,   togglefloating, {0} }, // disabled
     { MODKEY,                           XK_f,       togglefullscr,  {0} },
 
-    { MODKEY|ControlMask,               XK_w,       tabmode,        { -1 } },
+    // { MODKEY|ControlMask,               XK_w,       tabmode,        { -1 } }, // disabled
     { MODKEY,                           XK_j,       focusstack,     {.i = +1 } },
     { MODKEY,                           XK_k,       focusstack,     {.i = -1 } },
     { MODKEY,                           XK_i,       incnmaster,     {.i = +1 } },
@@ -211,7 +219,7 @@ static const Key keys[] = {
     { MODKEY|ShiftMask,                 XK_f,       setlayout,      {.v = &layouts[1]} },
     { MODKEY,                           XK_m,       setlayout,      {.v = &layouts[2]} },
     { MODKEY|ControlMask,               XK_g,       setlayout,      {.v = &layouts[10]} },
-    { MODKEY|ControlMask|ShiftMask,     XK_t,       setlayout,      {.v = &layouts[13]} },
+    // { MODKEY|ControlMask|ShiftMask,     XK_t,       setlayout,      {.v = &layouts[13] }, // disabled: floating layout
     { MODKEY,                           XK_space,   setlayout,      {0} },
     { MODKEY|ControlMask,               XK_comma,   cyclelayout,    {.i = -1 } },
     { MODKEY|ControlMask,               XK_period,  cyclelayout,    {.i = +1 } },
@@ -233,12 +241,18 @@ static const Key keys[] = {
     // kill window
     { MODKEY,                           XK_q,       killclient,     {0} },
 
-    // restart
-    { MODKEY|ShiftMask,                 XK_r,       restart,           {0} },
+    // restart (uses internal restart function - safer than external script)
+    { MODKEY|ShiftMask,                 XK_r,       restart,      {0} },
 
     // hide & restore windows
-    { MODKEY,                           XK_e,       hidewin,        {0} },
-    { MODKEY|ShiftMask,                 XK_e,       restorewin,     {0} },
+    { MODKEY|ControlMask,               XK_e,       hidewin,        {0} },
+    { MODKEY|ControlMask|ShiftMask,     XK_e,       restorewin,     {0} },
+
+    // quick restore all hidden windows
+    { MODKEY,                           XK_grave,   restorewin,     {0} },
+
+    // window switcher (requires external script)
+    { MODKEY,                           XK_s,       spawn,          SHCMD("sh ~/.config/chadwm/scripts/window-switcher.sh") },
 
     TAGKEYS(                            XK_1,                       0)
     TAGKEYS(                            XK_2,                       1)
@@ -255,10 +269,10 @@ static const Key keys[] = {
 /* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
 static const Button buttons[] = {
     /* click                event mask      button          function        argument */
-    { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
-    { ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
+    // { ClkLtSymbol,          0,              Button1,        setlayout,      {0} }, // disabled
+    // { ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} }, // disabled
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
-    { ClkStatusText,        0,              Button2,        spawn,          SHCMD("st") },
+    { ClkStatusText,        0,              Button2,        spawn,          SHCMD("xterm") },
 
     /* Keep movemouse? */
     /* { ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} }, */
@@ -274,10 +288,12 @@ static const Button buttons[] = {
     * into a floating position).
     */
     { ClkClientWin,         MODKEY,         Button1,        moveorplace,    {.i = 0} },
-    { ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} },
+    // { ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} }, // disabled
     { ClkClientWin,         MODKEY,         Button3,        resizemouse,    {0} },
     { ClkClientWin,         ControlMask,    Button1,        dragmfact,      {0} },
     { ClkClientWin,         ControlMask,    Button3,        dragcfact,      {0} },
+    { ClkClientWin,         Mod1Mask,       Button1,        moveorplace,    {.i = 0} },
+    { ClkClientWin,         Mod1Mask,       Button3,        resizemouse,    {0} },
     { ClkTagBar,            0,              Button1,        view,           {0} },
     { ClkTagBar,            0,              Button3,        toggleview,     {0} },
     { ClkTagBar,            MODKEY,         Button1,        tag,            {0} },

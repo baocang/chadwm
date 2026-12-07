@@ -632,13 +632,7 @@ void buttonpress(XEvent *e) {
       click = ClkTagBar;
       arg.ui = 1 << i;
       goto execute_handler;
-     } else if (ev->x < x + TEXTW(selmon->ltsymbol)) {
-      click = ClkLtSymbol;
-      goto execute_handler;
-      }
-
-		x += TEXTW(selmon->ltsymbol);
-
+     }
 		for(i = 0; i < LENGTH(launchers); i++) {
 			x += TEXTW(launchers[i].name);
 
@@ -1506,15 +1500,8 @@ void drawbar(Monitor *m) {
                        underneath both 'drw_setscheme' and 'drw_text' :) */
         drw_rect(drw, x + ulinepad, bh_n - ulinestroke - ulinevoffset,
                w - (ulinepad * 2), ulinestroke, 1, 0);
-    /*if (occ & 1 << i)
-      drw_rect(drw, x + boxs, y + boxs, boxw, boxw,
-               m == selmon && selmon->sel && selmon->sel->tags & 1 << i,
-               urg & 1 << i); */
     x += w;
   }
-  w = TEXTW(m->ltsymbol);
-  drw_setscheme(drw, scheme[SchemeLayout]);
-  x = drw_text(drw, x, 0, w, bh, lrpad / 2, m->ltsymbol, 0);
 
   	for (i = 0; i < LENGTH(launchers); i++)
 	{
@@ -1753,7 +1740,19 @@ void focus(Client *c) {
     detachstack(c);
     attachstack(c);
     grabbuttons(c, 1);
-    XSetWindowBorder(dpy, c->win, scheme[SchemeSel][ColBorder].pixel);
+    /* Set border color based on the first tag that matches current view */
+    unsigned int scheme_idx = SchemeSel;  // default fallback
+    Monitor *m = c->mon;
+    /* Only use colored borders when viewing all tags (Super+0) */
+    if (m->tagset[m->seltags] == TAGMASK) {
+      for (int i = 0; i < LENGTH(tags); i++) {
+        if (c->tags & (1 << i)) {
+          scheme_idx = tagschemes[i];
+          break;
+        }
+      }
+    }
+    XSetWindowBorder(dpy, c->win, scheme[scheme_idx][ColBorder].pixel);
     setfocus(c);
   } else {
     XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
